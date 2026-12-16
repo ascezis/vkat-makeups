@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "progress",
+  "assignmentId": "5a1d6ea1-398e-4959-bf63-80e9c2a88739",
+  "revision": 1,
+  "sequence": 4,
+  "updatedAt": "2026-12-16T08:04:00Z",
+  "items": [
+    {
+      "taskId": "lookup",
+      "code": "def stock(goods, name):\n    pass",
+      "attempts": 1,
+      "hintsOpened": 1,
+      "activeSeconds": 80,
+      "passed": false
+    }
+  ]
+}

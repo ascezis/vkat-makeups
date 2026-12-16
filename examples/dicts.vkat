@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "kind": "assignment",
+  "assignmentId": "5a1d6ea1-398e-4959-bf63-80e9c2a88739",
+  "revision": 1,
+  "studentLabel": "Ученик 07",
+  "issuedAt": "2026-12-16T08:00:00Z",
+  "dueAt": null,
+  "allowHints": true,
+  "template": {
+    "schemaVersion": 1,
+    "kind": "template",
+    "templateId": "dicts_a",
+    "templateVersion": 1,
+    "topicId": "l1_dicts",
+    "title": "Словари · Вариант А",
+    "tasks": [
+      {
+        "id": "lookup",
+        "type": "code",
+        "title": "Остаток товара",
+        "assignment": "Напиши функцию stock(goods, name). Верни остаток товара name из словаря goods. Если товара нет, верни 0.",
+        "starterCode": "def stock(goods, name):\n    pass",
+        "hint": "У метода get есть второй аргумент — значение для отсутствующего ключа.",
+        "functionName": "stock",
+        "tests": [
+          {
+            "args": [
+              {
+                "tea": 4
+              },
+              "tea"
+            ],
+            "returns": 4
+          },
+          {
+            "args": [
+              {
+                "tea": 4
+              },
+              "milk"
+            ],
+            "returns": 0
+          },
+          {
+            "args": [
+              {},
+              "tea"
+            ],
+            "returns": 0
+          }
+        ]
+      }
+    ]
+  }
+}

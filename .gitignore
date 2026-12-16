@@ -1,0 +1,15 @@
+__pycache__/
+.venv/
+data/
+private-bank/
+bank/
+qa/cases/
+dist/
+.env*
+*.sqlite*
+*.db
+*.zip
+*.vkat
+*.vkat-report
+!examples/dicts.vkat
+!examples/dicts.vkat-report

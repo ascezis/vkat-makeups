@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "kind": "report",
+  "assignmentId": "5a1d6ea1-398e-4959-bf63-80e9c2a88739",
+  "revision": 1,
+  "reportId": "3477ce7f-387a-43db-a409-3de9a09a57f1",
+  "submittedAt": "2026-12-16T08:06:00Z",
+  "items": [
+    {
+      "taskId": "lookup",
+      "code": "def stock(goods, name):\n    return goods.get(name, 0)",
+      "attempts": 2,
+      "hintsOpened": 1,
+      "activeSeconds": 145,
+      "passed": true
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ВКАТ · Просмотр отчёта</title>
+  <link rel="stylesheet" href="viewer.css">
+  <script src="viewer.js" defer></script>
+</head>
+<body>
+  <main>
+    <h1><span aria-hidden="true">&gt;</span> Отчёт по отработке</h1>
+    <form id="files">
+      <label>Исходная выдача <input type="file" id="assignment" accept=".vkat" required></label>
+      <label>Отчёт ученика <input type="file" id="report" accept=".vkat-report" required></label>
+      <button>Открыть отчёт</button>
+    </form>
+    <p id="error" role="alert"></p>
+    <article id="result" hidden>
+      <h2 id="title" tabindex="-1"></h2>
+      <p id="student"></p>
+      <p id="totals"></p>
+      <div id="solutions"></div>
+    </article>
+    <template id="solution">
+      <section>
+        <h3></h3>
+        <p class="metrics"></p>
+        <pre><code></code></pre>
+      </section>
+    </template>
+  </main>
+</body>
+</html>

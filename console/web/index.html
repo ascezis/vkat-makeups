@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ВКАТ · Консоль отработок</title>
+  <link rel="stylesheet" href="console.css">
+  <script src="console.js" defer></script>
+</head>
+<body>
+<main>
+  <h1><span aria-hidden="true">&gt;</span> Отработки</h1>
+  <section class="student-server" aria-labelledby="student-server-title">
+    <div>
+      <h2 id="student-server-title">Приём по ссылке</h2>
+      <p id="network" class="meta"></p>
+      <p id="student-status" class="meta" role="status">Загрузка…</p>
+    </div>
+    <form id="student-control">
+      <button id="student-toggle" disabled>Запустить приём</button>
+    </form>
+  </section>
+  <div class="actions">
+    <section>
+      <h2>Выдать отработку</h2>
+      <form id="issue">
+        <label>Ученик <input id="student" required maxlength="160" placeholder="Имя или псевдоним"></label>
+        <label>Комплект <select id="template" required></select></label>
+        <label>Срок сдачи <input id="due" type="datetime-local"></label>
+        <label class="inline"><input id="hints" type="checkbox" checked> Разрешить подсказки</label>
+        <button>Выдать и скачать .vkat</button>
+      </form>
+    </section>
+    <section>
+      <h2>Импортировать отчёт</h2>
+      <form id="import">
+        <label>Отчёт ученика <input type="file" id="report" accept=".vkat-report" required></label>
+        <button>Принять отчёт</button>
+      </form>
+    </section>
+  </div>
+  <section class="student-server">
+    <div>
+      <h2>Резервная копия базы</h2>
+      <p class="meta">Снимок выдач, прогресса и отчётов в папке backups рядом с базой.</p>
+    </div>
+    <form id="backup"><button class="secondary" disabled>Создать копию</button></form>
+  </section>
+  <p id="message" role="status"></p>
+  <div class="controls history-heading">
+    <h2>История выдач</h2>
+    <button id="refresh-history" class="secondary" type="button">Обновить</button>
+  </div>
+  <div id="history"></div>
+</main>
+</body>
+</html>

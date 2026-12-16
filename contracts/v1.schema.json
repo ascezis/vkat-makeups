@@ -1,0 +1,359 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ВКАТ · Отработки v1",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/template"
+    },
+    {
+      "$ref": "#/$defs/assignment"
+    },
+    {
+      "$ref": "#/$defs/progress"
+    },
+    {
+      "$ref": "#/$defs/report"
+    }
+  ],
+  "$defs": {
+    "test": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "args",
+        "returns"
+      ],
+      "properties": {
+        "args": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {}
+        },
+        "returns": {}
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "title",
+        "assignment",
+        "starterCode",
+        "hint",
+        "functionName",
+        "tests"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "type": {
+          "const": "code"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S"
+        },
+        "assignment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "starterCode": {
+          "type": "string",
+          "maxLength": 32768
+        },
+        "hint": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "functionName": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "tests": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/test"
+          }
+        }
+      }
+    },
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "templateId",
+        "templateVersion",
+        "topicId",
+        "title",
+        "tasks"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "template"
+        },
+        "templateId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "templateVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "topicId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S"
+        },
+        "tasks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/task"
+          }
+        }
+      }
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "assignmentId",
+        "revision",
+        "studentLabel",
+        "issuedAt",
+        "dueAt",
+        "allowHints",
+        "template"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "assignment"
+        },
+        "assignmentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "studentLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S"
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "dueAt": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "allowHints": {
+          "type": "boolean"
+        },
+        "template": {
+          "$ref": "#/$defs/template"
+        }
+      }
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "assignmentId",
+        "revision",
+        "sequence",
+        "updatedAt",
+        "items"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "progress"
+        },
+        "assignmentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "taskId",
+              "code",
+              "attempts",
+              "hintsOpened",
+              "activeSeconds",
+              "passed"
+            ],
+            "properties": {
+              "taskId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,63}$"
+              },
+              "code": {
+                "type": "string",
+                "maxLength": 32768
+              },
+              "attempts": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "hintsOpened": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "activeSeconds": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "passed": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "assignmentId",
+        "revision",
+        "reportId",
+        "submittedAt",
+        "items"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 1
+        },
+        "kind": {
+          "const": "report"
+        },
+        "assignmentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reportId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "submittedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "taskId",
+              "code",
+              "attempts",
+              "hintsOpened",
+              "activeSeconds",
+              "passed"
+            ],
+            "properties": {
+              "taskId": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]{0,63}$"
+              },
+              "code": {
+                "type": "string",
+                "maxLength": 32768,
+                "minLength": 1,
+                "pattern": "\\S"
+              },
+              "attempts": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "hintsOpened": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "activeSeconds": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "passed": {
+                "const": true
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

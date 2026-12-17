@@ -15,7 +15,7 @@ console/backup.py console/server.py console/store.py console/student.py
 console/web/console.js console/web/console.css console/web/index.html
 contracts/v1.schema.json examples/template.json examples/dicts.vkat examples/dicts.vkat-report examples/progress.json
 viewer/index.html viewer/viewer.js viewer/viewer.css
-docs/architecture.md docs/bank-coverage.md docs/contracts.md docs/operations-m8.md
+docs/architecture.md docs/bank-coverage.md docs/content-plan.md docs/contracts.md docs/operations-m8.md
 docs/pilot-m7.md docs/roadmap.md docs/student-pilot.md
 """.split()
 

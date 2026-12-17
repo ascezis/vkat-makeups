@@ -22,7 +22,7 @@ def run(vkat, channel, lan=None):
         try:
             console=browser.new_page(accept_downloads=True)
             console.goto(f'http://127.0.0.1:{server.server_port}/')
-            expect(console.locator('#template option')).to_have_count(35)
+            expect(console.locator('#template option')).to_have_count(len(list((ROOT/'bank').glob('*.json'))))
             errors=[]
             console.on('pageerror',lambda error: errors.append(str(error)))
             def issue(label,variant):

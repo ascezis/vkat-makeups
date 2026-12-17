@@ -13,8 +13,8 @@ FILES = """
 README.md requirements.txt run-console.bat
 console/backup.py console/server.py console/store.py console/student.py
 console/web/console.js console/web/console.css console/web/index.html
-contracts/v1.schema.json examples/template.json examples/dicts.vkat examples/dicts.vkat-report examples/progress.json
-viewer/index.html viewer/viewer.js viewer/viewer.css
+contracts/v1.schema.json contracts/v2.schema.json examples/template.json examples/template-v2.json examples/dicts.vkat examples/dicts.vkat-report examples/progress.json
+viewer/index.html viewer/assignment.js viewer/viewer.js viewer/viewer.css
 docs/architecture.md docs/bank-coverage.md docs/content-plan.md docs/contracts.md docs/operations-m8.md
 docs/pilot-m7.md docs/roadmap.md docs/student-pilot.md
 """.split()
@@ -52,7 +52,7 @@ def smoke(folder):
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT / "console"))
     from store import checked
-    for name, kind in [("template.json", "template"), ("dicts.vkat", "assignment"),
+    for name, kind in [("template.json", "template"), ("template-v2.json", "template"), ("dicts.vkat", "assignment"),
                        ("progress.json", "progress"), ("dicts.vkat-report", "report")]:
         checked((ROOT / "examples" / name).read_bytes(), kind)
     archive = ROOT / "dist/vkat-makeups.zip"

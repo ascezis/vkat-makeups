@@ -1,4 +1,4 @@
-"""Хранилище выдач и приём отчётов v1."""
+"""Хранилище выдач и приём отчётов v1, выдачи v1/v2."""
 import hashlib
 import json
 import secrets
@@ -21,8 +21,11 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 ROOT = Path(__file__).resolve().parents[1]
 LIMIT = 2 * 1024 * 1024
-SCHEMA = json.loads((ROOT / "contracts/v1.schema.json").read_text(encoding="utf-8"))
-VALIDATOR = Draft202012Validator(SCHEMA, format_checker=FormatChecker())
+VALIDATORS = {
+    version: Draft202012Validator(json.loads((ROOT / f"contracts/v{version}.schema.json").read_text("utf-8")),
+                                  format_checker=FormatChecker())
+    for version in (1, 2)
+}
 
 
 def require(test, message):
@@ -66,18 +69,67 @@ def checked(data, kind):
             value.encode("utf-8")
 
     values(doc)
-    require(isinstance(doc, dict) and doc.get("kind") == kind and doc.get("schemaVersion") == 1,
+    version = doc.get("schemaVersion") if isinstance(doc, dict) else None
+    require(type(version) is int and version in VALIDATORS and doc.get("kind") == kind,
             "Неподдерживаемый тип или версия файла.")
-    require(VALIDATOR.is_valid(doc), "Файл не соответствует схеме " + kind + " v1.")
-    if kind == "template":
-        ids = {task["id"] for task in doc["tasks"]}
-        require(len(ids) == len(doc["tasks"]), "В шаблоне повторяются задания.")
-        for task in doc["tasks"]:
-            require(not keyword.iskeyword(task["functionName"]), "Имя функции является ключевым словом Python.")
+    require(VALIDATORS[version].is_valid(doc), f"Файл не соответствует схеме {kind} v{version}.")
+    if kind in ("template", "assignment"):
+        tasks = (doc if kind == "template" else doc["template"])["tasks"]
+        require(len({task["id"] for task in tasks}) == len(tasks), "В шаблоне повторяются задания.")
+        for task in tasks:
+            validate_task(task, version)
     if kind == "report":
         for key in ("assignmentId", "reportId"):
             require(UUID(doc[key]).version == 4, "Идентификатор отчёта или выдачи должен быть UUID v4.")
     return doc
+
+
+def validate_task(task, version):
+    def public(name):
+        require(name.isidentifier() and not keyword.iskeyword(name), f"Недопустимое имя Python: {name!r}")
+
+    def literal(value, aliases=()):
+        if isinstance(value, list):
+            for item in value:
+                literal(item, aliases)
+        if isinstance(value, dict):
+            if "$ref" in value:
+                require(len(value) == 1 and isinstance(value["$ref"], str) and value["$ref"] in aliases,
+                        "Ссылка на неизвестный объект.")
+            elif "$tuple" in value:
+                require(len(value) == 1 and isinstance(value["$tuple"], list), "Некорректный кортеж.")
+                literal(value["$tuple"], aliases)
+            else:
+                for item in value.values():
+                    literal(item, aliases)
+
+    if "functionName" in task:
+        public(task["functionName"])
+    if version == 1:
+        return
+    for rule in task.get("astRequirements", {}).values():
+        if isinstance(rule, list):
+            for name in rule:
+                public(name)
+    for test in task["tests"]:
+        aliases = set()
+        assertion = False
+        for step in test.get("steps", [test]):
+            for key in ("create", "base", "subclass", "method", "field", "set", "as", "instanceOf", "invoke", "raises"):
+                if key in step:
+                    public(step[key])
+            if "subclass" in step:
+                require(step["subclass"] != step["base"], "Укажите два разных класса.")
+            if "on" in step:
+                require(step["on"] in aliases, "Неизвестный объект сценария.")
+            literal(step.get("args"), aliases)
+            literal(step.get("value"), aliases)
+            literal(step.get("returns"))
+            if "as" in step:
+                require(step["as"] not in aliases, "Повтор имени объекта.")
+                aliases.add(step["as"])
+            assertion |= "create" not in step and "set" not in step
+        require(assertion, "Сценарий должен содержать проверку.")
 
 
 def compare(left, right):
@@ -138,7 +190,7 @@ class Store:
         if due is not None:
             checked_date = parse_date(due)
             require(checked_date > parse_date(issued), "Срок должен быть позже момента выдачи.")
-        assignment = dict(schemaVersion=1, kind="assignment", assignmentId=str(uuid4()), revision=1,
+        assignment = dict(schemaVersion=template["schemaVersion"], kind="assignment", assignmentId=str(uuid4()), revision=1,
                           studentLabel=label.strip(), issuedAt=issued, dueAt=due, allowHints=hints,
                           template=template)
         with self.db(write=True) as db:

@@ -1,0 +1,544 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "ВКАТ · Шаблоны и выдачи v2",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/template"
+    },
+    {
+      "$ref": "#/$defs/assignment"
+    }
+  ],
+  "$defs": {
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "title",
+        "assignment",
+        "starterCode",
+        "hint",
+        "tests"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "type": {
+          "enum": [
+            "function",
+            "script",
+            "scenario"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S"
+        },
+        "assignment": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "starterCode": {
+          "type": "string",
+          "maxLength": 32768
+        },
+        "hint": {
+          "type": "string",
+          "maxLength": 2048
+        },
+        "functionName": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "tests": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {}
+        },
+        "astRequirements": {
+          "$ref": "#/$defs/requirements"
+        }
+      },
+      "oneOf": [
+        {
+          "properties": {
+            "type": {
+              "const": "function"
+            },
+            "tests": {
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "args",
+                      "returns"
+                    ],
+                    "properties": {
+                      "args": {
+                        "$ref": "#/$defs/args"
+                      },
+                      "returns": {}
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "args",
+                      "raises"
+                    ],
+                    "properties": {
+                      "args": {
+                        "$ref": "#/$defs/args"
+                      },
+                      "raises": {
+                        "$ref": "#/$defs/name"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": [
+            "functionName"
+          ]
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "script"
+            },
+            "tests": {
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "stdin",
+                  "stdout"
+                ],
+                "properties": {
+                  "stdin": {
+                    "type": "string",
+                    "maxLength": 32768
+                  },
+                  "stdout": {
+                    "type": "string",
+                    "maxLength": 32768
+                  }
+                }
+              }
+            }
+          },
+          "not": {
+            "required": [
+              "functionName"
+            ]
+          }
+        },
+        {
+          "properties": {
+            "type": {
+              "const": "scenario"
+            },
+            "tests": {
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "steps"
+                ],
+                "properties": {
+                  "steps": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 40,
+                    "items": {
+                      "$ref": "#/$defs/step"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "not": {
+            "required": [
+              "functionName"
+            ]
+          }
+        }
+      ]
+    },
+    "template": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "templateId",
+        "templateVersion",
+        "topicId",
+        "title",
+        "tasks"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "kind": {
+          "const": "template"
+        },
+        "templateId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]{0,63}$"
+        },
+        "templateVersion": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "topicId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_-]{0,63}$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S"
+        },
+        "tasks": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 40,
+          "items": {
+            "$ref": "#/$defs/task"
+          }
+        }
+      }
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "assignmentId",
+        "revision",
+        "studentLabel",
+        "issuedAt",
+        "dueAt",
+        "allowHints",
+        "template"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": 2
+        },
+        "kind": {
+          "const": "assignment"
+        },
+        "assignmentId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "studentLabel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S"
+        },
+        "issuedAt": {
+          "type": "string",
+          "format": "date-time",
+          "pattern": "Z$"
+        },
+        "dueAt": {
+          "oneOf": [
+            {
+              "type": "string",
+              "format": "date-time",
+              "pattern": "Z$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "allowHints": {
+          "type": "boolean"
+        },
+        "template": {
+          "$ref": "#/$defs/template"
+        }
+      }
+    },
+    "name": {
+      "type": "string",
+      "pattern": "^[A-Za-z][A-Za-z0-9_]{0,63}$"
+    },
+    "args": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 10,
+      "items": {}
+    },
+    "expect": {
+      "oneOf": [
+        {
+          "required": [
+            "returns"
+          ]
+        },
+        {
+          "required": [
+            "raises"
+          ]
+        },
+        {
+          "required": [
+            "as",
+            "instanceOf"
+          ]
+        }
+      ]
+    },
+    "step": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "create",
+            "args",
+            "as"
+          ],
+          "properties": {
+            "create": {
+              "$ref": "#/$defs/name"
+            },
+            "args": {
+              "$ref": "#/$defs/args"
+            },
+            "as": {
+              "$ref": "#/$defs/name"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "subclass",
+            "base"
+          ],
+          "properties": {
+            "subclass": {
+              "$ref": "#/$defs/name"
+            },
+            "base": {
+              "$ref": "#/$defs/name"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "on",
+            "set",
+            "value"
+          ],
+          "properties": {
+            "on": {
+              "$ref": "#/$defs/name"
+            },
+            "set": {
+              "$ref": "#/$defs/name"
+            },
+            "value": {}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "on",
+            "field",
+            "returns"
+          ],
+          "properties": {
+            "on": {
+              "$ref": "#/$defs/name"
+            },
+            "field": {
+              "$ref": "#/$defs/name"
+            },
+            "returns": {}
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "on",
+            "method",
+            "args"
+          ],
+          "properties": {
+            "on": {
+              "$ref": "#/$defs/name"
+            },
+            "method": {
+              "$ref": "#/$defs/name"
+            },
+            "args": {
+              "$ref": "#/$defs/args"
+            },
+            "returns": {},
+            "raises": {
+              "$ref": "#/$defs/name"
+            },
+            "as": {
+              "$ref": "#/$defs/name"
+            },
+            "instanceOf": {
+              "$ref": "#/$defs/name"
+            }
+          },
+          "allOf": [
+            {
+              "$ref": "#/$defs/expect"
+            },
+            {
+              "dependentRequired": {
+                "as": [
+                  "instanceOf"
+                ],
+                "instanceOf": [
+                  "as"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "invoke",
+            "args"
+          ],
+          "properties": {
+            "invoke": {
+              "$ref": "#/$defs/name"
+            },
+            "args": {
+              "$ref": "#/$defs/args"
+            },
+            "returns": {},
+            "raises": {
+              "$ref": "#/$defs/name"
+            },
+            "as": {
+              "$ref": "#/$defs/name"
+            },
+            "instanceOf": {
+              "$ref": "#/$defs/name"
+            }
+          },
+          "allOf": [
+            {
+              "$ref": "#/$defs/expect"
+            },
+            {
+              "dependentRequired": {
+                "as": [
+                  "instanceOf"
+                ],
+                "instanceOf": [
+                  "as"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "require_for": {
+          "const": true
+        },
+        "require_while": {
+          "const": true
+        },
+        "require_loop": {
+          "const": true
+        },
+        "require_if": {
+          "const": true
+        },
+        "require_try": {
+          "const": true
+        },
+        "require_raise": {
+          "const": true
+        },
+        "require_def": {
+          "const": true
+        },
+        "require_return": {
+          "const": true
+        },
+        "require_calls": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/name"
+          }
+        },
+        "forbid_calls": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/name"
+          }
+        },
+        "forbid_methods": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/name"
+          }
+        },
+        "require_imports": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "items": {
+            "$ref": "#/$defs/name"
+          }
+        }
+      }
+    }
+  }
+}

@@ -50,35 +50,6 @@ async function readFile(file, suffix) {
   return document;
 }
 
-function readAssignment(assignment) {
-  const invalid = 'Некорректная исходная выдача v1.';
-  fields(assignment, ['schemaVersion', 'kind', 'assignmentId', 'revision', 'studentLabel',
-    'issuedAt', 'dueAt', 'allowHints', 'template'], invalid);
-  requireValid(assignment.schemaVersion === 1 && assignment.kind === 'assignment' &&
-    uuid(assignment.assignmentId) && integer(assignment.revision, 1) &&
-    bounded(assignment.studentLabel, 160) && timestamp(assignment.issuedAt) &&
-    (assignment.dueAt === null || (timestamp(assignment.dueAt) && Date.parse(assignment.dueAt) > Date.parse(assignment.issuedAt))) &&
-    typeof assignment.allowHints === 'boolean', invalid);
-
-  const template = assignment.template;
-  fields(template, ['schemaVersion', 'kind', 'templateId', 'templateVersion', 'topicId', 'title', 'tasks'], invalid);
-  requireValid(template.schemaVersion === 1 && template.kind === 'template' &&
-    identifier(template.templateId) && integer(template.templateVersion, 1) && identifier(template.topicId) &&
-    bounded(template.title, 160) && array(template.tasks, 40), invalid);
-  const ids = new Set();
-  for (const task of template.tasks) {
-    fields(task, ['id', 'type', 'title', 'assignment', 'starterCode', 'hint', 'functionName', 'tests'], invalid);
-    requireValid(identifier(task.id) && !ids.has(task.id) && task.type === 'code' &&
-      bounded(task.title, 160) && bounded(task.assignment, 4096) && bounded(task.starterCode, 32768, true) &&
-      bounded(task.hint, 2048, true) && identifier(task.functionName) && array(task.tests, 50), invalid);
-    ids.add(task.id);
-    for (const test of task.tests) {
-      fields(test, ['args', 'returns'], invalid);
-      requireValid(Array.isArray(test.args) && test.args.length <= 10, invalid);
-    }
-  }
-}
-
 function readReport(report, assignment) {
   const invalid = 'Некорректный отчёт v1.';
   fields(report, ['schemaVersion', 'kind', 'assignmentId', 'revision', 'reportId', 'submittedAt', 'items'], invalid);
@@ -140,7 +111,7 @@ form.addEventListener('submit', async event => {
       readFile(byId('report').files[0], '.vkat-report')
     ]);
     if (current !== selection) return;
-    readAssignment(assignment);
+    window.validateMakeupAssignment(assignment);
     readReport(report, assignment);
     render(assignment, report);
   } catch (error) {

@@ -30,6 +30,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - run: python -X utf8 -m unittest discover -s console -v
       - run: node --check console/web/console.js
+      - run: node --check viewer/assignment.js
       - run: node --check viewer/viewer.js
       - run: python -X utf8 qa/package.py
       - if: runner.os == 'Linux'
@@ -62,5 +63,5 @@ jobs:
           if [[ "$GITHUB_REF_NAME" == *-* ]]; then flags+=(--prerelease); fi
           gh release create "$GITHUB_REF_NAME" vkat-makeups.zip vkat-makeups.zip.sha256 \
             --repo "$GITHUB_REPOSITORY" --verify-tag --title "ВКАТ · Отработки $GITHUB_REF_NAME" \
-            --notes "Консоль преподавателя, просмотрщик и демонстрационная отработка по словарям. Скачайте vkat-makeups.zip и следуйте README. Требуется Python 3.12. Для работы ученика нужна отдельная сборка ВКАТа с поддержкой отработок. Рабочий банк в архив не входит." \
+            --notes "Консоль преподавателя и просмотрщик поддерживают выдачи v1 и v2. В архиве есть примеры по словарям, вводу и ООП. Скачайте vkat-makeups.zip и следуйте README. Требуется Python 3.12. Для работы ученика нужна сборка ВКАТа 3.13.0 или новее. Рабочий банк в архив не входит." \
             --generate-notes "${flags[@]}"

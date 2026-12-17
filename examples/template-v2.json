@@ -1,0 +1,186 @@
+{
+  "schemaVersion": 2,
+  "kind": "template",
+  "templateId": "contract_demo",
+  "templateVersion": 1,
+  "topicId": "oop_summary",
+  "title": "Демонстрация формата v2",
+  "tasks": [
+    {
+      "id": "pair",
+      "type": "function",
+      "title": "Кортеж",
+      "assignment": "Напиши pair(data). Верни кортеж в обратном порядке. Для пустого кортежа вызови ValueError.",
+      "starterCode": "",
+      "hint": "",
+      "tests": [
+        {
+          "args": [
+            {
+              "$tuple": [
+                1,
+                2
+              ]
+            }
+          ],
+          "returns": {
+            "$tuple": [
+              2,
+              1
+            ]
+          }
+        },
+        {
+          "args": [
+            {
+              "$tuple": []
+            }
+          ],
+          "raises": "ValueError"
+        }
+      ],
+      "functionName": "pair",
+      "astRequirements": {
+        "require_raise": true
+      }
+    },
+    {
+      "id": "total",
+      "type": "script",
+      "title": "Ввод до EOF",
+      "assignment": "Считывай по одному целому числу в строке до EOFError. Выведи сумму, для пустого потока выведи 0.",
+      "starterCode": "",
+      "hint": "",
+      "tests": [
+        {
+          "stdin": "3\n-1\n",
+          "stdout": "2"
+        },
+        {
+          "stdin": "",
+          "stdout": "0"
+        },
+        {
+          "stdin": "4\n",
+          "stdout": "4"
+        }
+      ],
+      "astRequirements": {
+        "require_try": true
+      }
+    },
+    {
+      "id": "box",
+      "type": "scenario",
+      "title": "Замена стратегии",
+      "assignment": "Scale(factor) хранит множитель и умножает на него число в apply(x). Double() наследует Scale и вызывает super() с множителем 2. factory(\"double\") возвращает Double, иначе вызывает ValueError. Box(strategy) делегирует apply(x) стратегии. replace(strategy) заменяет её и возвращает None.",
+      "starterCode": "",
+      "hint": "",
+      "tests": [
+        {
+          "steps": [
+            {
+              "subclass": "Double",
+              "base": "Scale"
+            },
+            {
+              "create": "Scale",
+              "args": [
+                2
+              ],
+              "as": "first"
+            },
+            {
+              "create": "Scale",
+              "args": [
+                5
+              ],
+              "as": "other"
+            },
+            {
+              "on": "first",
+              "set": "factor",
+              "value": 3
+            },
+            {
+              "on": "other",
+              "field": "factor",
+              "returns": 5
+            },
+            {
+              "invoke": "factory",
+              "args": [
+                "double"
+              ],
+              "instanceOf": "Double",
+              "as": "second"
+            },
+            {
+              "create": "Box",
+              "args": [
+                {
+                  "$ref": "first"
+                }
+              ],
+              "as": "box"
+            },
+            {
+              "on": "box",
+              "method": "apply",
+              "args": [
+                4
+              ],
+              "returns": 12
+            },
+            {
+              "on": "box",
+              "method": "replace",
+              "args": [
+                {
+                  "$ref": "second"
+                }
+              ],
+              "returns": null
+            },
+            {
+              "on": "box",
+              "method": "apply",
+              "args": [
+                4
+              ],
+              "returns": 8
+            },
+            {
+              "invoke": "factory",
+              "args": [
+                "unknown"
+              ],
+              "raises": "ValueError"
+            }
+          ]
+        },
+        {
+          "steps": [
+            {
+              "create": "Scale",
+              "args": [
+                7
+              ],
+              "as": "first"
+            },
+            {
+              "on": "first",
+              "field": "factor",
+              "returns": 7
+            }
+          ]
+        }
+      ],
+      "astRequirements": {
+        "require_calls": [
+          "super"
+        ]
+      }
+    }
+  ]
+}

@@ -24,6 +24,34 @@ class StoreTest(unittest.TestCase):
     def send(self, report):
         return self.store.import_report(encode(report).encode("utf-8"))
 
+    def test_cancel_keeps_progress_and_closes_both_channels(self):
+        uid = self.assignment["assignmentId"]
+        key = self.store.issue_key(uid, 1)
+        progress = dict(schemaVersion=1, kind="progress", assignmentId=uid, revision=1,
+                        sequence=1, updatedAt=now(), items=self.report["items"])
+        self.store.save_progress(encode(progress).encode(), key)
+        self.assertTrue(self.store.history()[0]["hasLink"])
+        self.store.cancel(uid, 1)
+        row = self.store.history()[0]
+        self.assertEqual(row["status"], "revoked")
+        self.assertEqual(row["progress"], progress)
+        self.assertFalse(row["hasLink"])
+        with self.assertRaises(AccessError):
+            self.store.linked_assignment(key)
+        with self.assertRaises(ValueError):
+            self.send(self.report)
+        with self.assertRaises(ValueError):
+            self.store.cancel(uid, 1)
+
+    def test_cannot_cancel_after_submission(self):
+        uid = self.assignment["assignmentId"]
+        self.send(self.report)
+        with self.assertRaises(ValueError):
+            self.store.cancel(uid, 1)
+        self.store.decide(uid, 1, "accepted", "")
+        with self.assertRaises(ValueError):
+            self.store.cancel(uid, 1)
+
     def test_receipt_is_idempotent_and_rejects_conflict(self):
         receipt = self.send(self.report)
         duplicate = self.send(self.report)

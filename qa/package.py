@@ -16,7 +16,7 @@ console/web/console.js console/web/console.css console/web/index.html
 contracts/v1.schema.json contracts/v2.schema.json examples/template.json examples/template-v2.json examples/dicts.vkat examples/dicts.vkat-report examples/progress.json
 viewer/index.html viewer/assignment.js viewer/viewer.js viewer/viewer.css
 docs/architecture.md docs/bank-coverage.md docs/content-plan.md docs/contracts.md docs/operations-m8.md
-docs/pilot-m7.md docs/roadmap.md docs/student-pilot.md
+docs/teacher-guide.md docs/pilot-m7.md docs/roadmap.md docs/student-pilot.md
 """.split()
 
 

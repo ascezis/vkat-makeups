@@ -3,55 +3,109 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ВКАТ · Консоль отработок</title>
+  <title>ВКАТ · Пульт преподавателя</title>
   <link rel="stylesheet" href="console.css">
   <script src="console.js" defer></script>
 </head>
 <body>
-<main>
-  <h1><span aria-hidden="true">&gt;</span> Отработки</h1>
-  <section class="student-server" aria-labelledby="student-server-title">
-    <div>
-      <h2 id="student-server-title">Приём по ссылке</h2>
-      <p id="network" class="meta"></p>
-      <p id="student-status" class="meta" role="status">Загрузка…</p>
+<header><div class="wrap bar">
+  <a class="brand" href="#journal"><b>&gt;_</b> вкат.py</a>
+  <nav aria-label="Пульт преподавателя">
+    <a href="#journal" data-icon="list">Выдачи</a>
+    <a href="#catalog" data-icon="grid">Комплекты</a>
+    <a href="#service" data-icon="settings">Сервис</a>
+  </nav>
+  <a href="#service" id="indicator"><i></i><span id="student-status">Загрузка…</span></a>
+  <button class="icon" id="help" title="Как пользоваться пультом" aria-label="Справка" data-icon="help"></button>
+</div></header>
+<main class="wrap">
+  <div class="heading">
+    <div><p class="eyebrow">Пульт преподавателя</p><h1><b>&gt;</b> <span id="title">Отработки</span><span class="cursor" aria-hidden="true">_</span></h1></div>
+    <div class="row" id="actions">
+      <button id="open-import" data-icon="upload" class="secondary">Принять отчёт</button>
+      <button id="open-issue" data-icon="plus">Новая выдача</button>
     </div>
-    <form id="student-control">
-      <button id="student-toggle" disabled>Запустить приём</button>
-    </form>
-  </section>
-  <div class="actions">
-    <section>
-      <h2>Выдать отработку</h2>
-      <form id="issue">
-        <label>Ученик <input id="student" required maxlength="160" placeholder="Имя или псевдоним"></label>
-        <label>Комплект <select id="template" required></select></label>
-        <label>Срок сдачи <input id="due" type="datetime-local"></label>
-        <label class="inline"><input id="hints" type="checkbox" checked> Разрешить подсказки</label>
-        <button>Выдать и скачать .vkat</button>
-      </form>
-    </section>
-    <section>
-      <h2>Импортировать отчёт</h2>
-      <form id="import">
-        <label>Отчёт ученика <input type="file" id="report" accept=".vkat-report" required></label>
-        <button>Принять отчёт</button>
-      </form>
-    </section>
   </div>
-  <section class="student-server">
-    <div>
-      <h2>Резервная копия базы</h2>
-      <p class="meta">Снимок выдач, прогресса и отчётов в папке backups рядом с базой.</p>
-    </div>
-    <form id="backup"><button class="secondary" disabled>Создать копию</button></form>
-  </section>
   <p id="message" role="status"></p>
-  <div class="controls history-heading">
-    <h2>История выдач</h2>
-    <button id="refresh-history" class="secondary" type="button">Обновить</button>
-  </div>
-  <div id="history"></div>
+  <section id="journal" aria-label="Журнал выдач">
+    <div class="tools">
+      <label class="search" data-icon="search"><input id="query" type="search" aria-label="Поиск по ученику или теме" placeholder="Поиск по ученику или теме"></label>
+      <select id="sort" aria-label="Порядок выдач"><option value="recent">Сначала новые</option><option value="due">По сроку сдачи</option><option value="student">По ученику</option></select>
+      <button id="refresh-history" class="icon" data-icon="refresh" aria-label="Обновить" title="Обновить журнал"></button>
+    </div>
+    <div class="panel">
+      <div id="filters" aria-label="Фильтр по статусу" role="group"></div>
+      <div id="history"></div>
+      <div class="empty" id="welcome" hidden>
+        <svg viewBox="0 0 168 104" width="168" height="104" aria-hidden="true" fill="none" stroke-width="2" shape-rendering="crispEdges">
+          <path stroke="#454545" d="M7 67h10m-5-5v10M133 19h8m-4-4v8M21 27h6m-3-3v6M148 60h8m-4-4v8M32 95h106"/>
+          <path stroke="#969696" fill="#171717" d="M38 31h30l8 8h52v49H38z"/>
+          <path stroke="#777" fill="#141414" d="M54 19h54l9 9v46H54z"/>
+          <path stroke="#ddd" fill="#101010" d="M66 10h39l12 12v53H66zM105 10v12h12"/>
+          <path stroke="#ff6a00" stroke-width="3" d="m76 24 6 5-6 5m10 0h9"/>
+          <path stroke="#858585" d="M76 42h27m-27 6h19"/>
+          <path stroke="#ff6a00" fill="#21160e" d="M34 51h36l7 6h58l-9 31H42z"/>
+          <path stroke="#ff6a00" d="M50 68h14m-14 5h8"/>
+        </svg>
+        <h2>Пока нет выдач</h2>
+        <p>Выбери комплект заданий и передай ученику<br>файл или персональную ссылку.</p>
+        <a href="#catalog" class="more">Выбрать комплект →</a>
+      </div>
+      <div id="missing" class="empty" hidden><h2>Нет подходящих выдач</h2><button class="secondary" id="reset">Сбросить фильтры</button></div>
+      <div class="foot"><span id="shown"></span><span id="updated"></span></div>
+    </div>
+  </section>
+  <section id="catalog" aria-label="Банк комплектов" hidden>
+    <div class="tools"><label class="search" data-icon="search"><input id="catalog-search" type="search" placeholder="Найти комплект" aria-label="Поиск комплекта"></label>
+      <select id="variant" aria-label="Вариант"><option value="">Все варианты</option><option value="А">Вариант А</option><option value="Б">Вариант Б</option></select>
+      <span class="meta" id="catalog-count"></span></div>
+    <div id="templates"></div>
+  </section>
+  <section id="service" hidden aria-label="Сервис">
+    <div class="panel block">
+      <h2 data-icon="link">Приём по ссылке</h2><p class="meta" id="network"></p>
+      <p id="address"></p><p>Для выдачи по файлу приём можно оставить закрытым. Остановка сохраняет ранее созданные ссылки.</p>
+      <form id="student-control"><button id="student-toggle" disabled>Запустить приём</button></form>
+    </div>
+    <div class="panel block"><h2 data-icon="database">Резервная копия базы</h2><p>Сохраняет выдачи, прогресс, отчёты и решения преподавателя в папке backups рядом с базой. Банк и эталоны хранятся отдельно.</p>
+      <form id="backup"><button class="secondary" disabled>Создать копию</button></form>
+    </div>
+  </section>
 </main>
-</body>
-</html>
+<dialog id="issue-dialog" aria-labelledby="issue-title">
+  <div class="dialog-head"><h2 id="issue-title">Новая выдача</h2><button class="icon close" data-icon="close" aria-label="Закрыть"></button></div>
+  <form id="issue">
+    <label>Ученик<input id="student" required maxlength="160" placeholder="Группа и имя или псевдоним" autofocus></label>
+    <div class="stack"><label>Комплект<input id="find-template" type="search" placeholder="Поиск по теме или варианту"></label>
+      <select id="template" aria-label="Комплект" required></select>
+      <div id="preview"></div></div>
+    <label>Срок сдачи · необязательно<input id="due" type="datetime-local"></label>
+    <label class="inline"><input id="hints" type="checkbox" checked> Разрешить подсказки</label>
+    <p class="meta">После выдачи можно создать ссылку в карточке ученика.</p>
+    <p class="error" role="alert"></p>
+    <button data-icon="download">Выдать и скачать .vkat</button>
+  </form>
+</dialog>
+<dialog id="import-dialog" aria-labelledby="import-title">
+  <div class="dialog-head"><h2 id="import-title">Принять отчёт</h2><button class="icon close" data-icon="close" aria-label="Закрыть"></button></div>
+  <form id="import">
+    <label>Файл ученика<input type="file" id="report" accept=".vkat-report" required></label>
+    <p class="meta">Пульт найдёт ученика и раунд по файлу. После импорта проверь решения и поставь зачёт.</p>
+    <p class="error" role="alert"></p><button data-icon="upload">Принять отчёт</button>
+  </form>
+</dialog>
+<dialog id="help-dialog" aria-labelledby="help-title">
+  <div class="dialog-head"><h2 id="help-title">Как выдать отработку</h2><button class="icon close" data-icon="close" aria-label="Закрыть"></button></div>
+  <ol>
+    <li><strong>Выбери комплект.</strong> Нажми «Новая выдача», укажи ученика и скачай .vkat. Каждому ученику нужна своя выдача.</li>
+    <li><strong>Передай файл лично.</strong> Ученик открывает «Отработки» во ВКАТе, выбирает файл, решает задачи и отправляет тебе .vkat-report.</li>
+    <li><strong>Для общей сети</strong> включи приём в «Сервисе». В карточке выдачи создай и скопируй ссылку. Для работы из дома используй файл.</li>
+    <li><strong>Проверь сдачу.</strong> Нажми «Принять отчёт» для файла или «Обновить» после сдачи по ссылке. Открой карточку на проверке.</li>
+    <li><strong>Зачти или верни.</strong> При возврате передай комментарий и новый файл или ссылку. Раунд начинается с заготовок. Предупреди ученика, чтобы сохранил предыдущий код.</li>
+  </ol>
+</dialog>
+<dialog id="confirm-dialog" aria-labelledby="confirm-title">
+  <h2 id="confirm-title"></h2><p id="reason"></p>
+  <form method="dialog" class="row"><button value="cancel" class="secondary" autofocus>Назад</button><button value="yes" id="yes">Подтвердить</button></form>
+</dialog>
+</body></html>

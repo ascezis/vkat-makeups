@@ -64,7 +64,8 @@ def handler(store, bank, token, student=None):
                         self.reply((WEB / name).read_bytes(), mime + "; charset=utf-8")
                     elif path == "/state":
                         catalog = [dict(id=t["templateId"], version=t["templateVersion"], title=t["title"],
-                                        count=len(t["tasks"])) for t in templates().values()]
+                                        count=len(t["tasks"]), tasks=[dict(title=x["title"], assignment=x["assignment"])
+                                        for x in t["tasks"]]) for t in templates().values()]
                         self.json(dict(token=token, templates=catalog, rounds=store.history(), studentUrl=student.url if student else None,
                                        interface=str(student.interface) if student else None))
                     elif path.startswith("/export/"):
@@ -114,6 +115,9 @@ def handler(store, bank, token, student=None):
                     template = templates().get(key)
                     require(template, "Шаблон отсутствует в банке.")
                     self.json(store.issue(template, payload["studentLabel"], payload["allowHints"], payload["dueAt"]), 201)
+                elif path == "/cancel":
+                    store.cancel(payload["assignmentId"], payload["revision"])
+                    self.json({})
                 elif path == "/decision":
                     self.json(store.decide(payload["assignmentId"], payload["revision"],
                                            payload["decision"], payload["comment"]))

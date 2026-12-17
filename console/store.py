@@ -200,7 +200,9 @@ class Store:
         with self.db() as db:
             rows = db.execute("""
                 SELECT rounds.*, reports.document, reports.received_at,
-                       progress.document AS snapshot, progress.received_at AS synced_at
+                       progress.document AS snapshot, progress.received_at AS synced_at,
+                       EXISTS (SELECT 1 FROM access_keys k WHERE k.assignment_id=rounds.id
+                               AND k.revision=rounds.revision) AS has_link
                 FROM rounds LEFT JOIN reports ON rounds.id = reports.assignment_id
                 AND rounds.revision = reports.revision
                 LEFT JOIN progress ON rounds.id = progress.assignment_id
@@ -209,6 +211,7 @@ class Store:
         return [dict(assignment=json.loads(row["assignment"]), status=row["status"], comment=row["comment"],
                      report=json.loads(row["document"]) if row["document"] else None,
                      receivedAt=row["received_at"], syncedAt=row["synced_at"],
+                     hasLink=bool(row["has_link"]) and row["status"] in ("issued", "in_progress"),
                      progress=json.loads(row["snapshot"]) if row["snapshot"] else None) for row in rows]
 
     def get_round(self, db, assignment_id, revision):
@@ -230,6 +233,13 @@ class Store:
                 ON CONFLICT(assignment_id, revision) DO UPDATE SET digest=excluded.digest
             """, (assignment_id, revision, self.digest(key)))
         return key
+
+    def cancel(self, assignment_id, revision):
+        with self.db(write=True) as db:
+            row = self.get_round(db, assignment_id, revision)
+            require(row["status"] in ("issued", "in_progress"), "Отменить можно только несданную выдачу.")
+            db.execute("UPDATE rounds SET status='revoked' WHERE id=? AND revision=?", (assignment_id, revision))
+            db.execute("DELETE FROM access_keys WHERE assignment_id=? AND revision=?", (assignment_id, revision))
 
     def revoke_key(self, assignment_id, revision):
         with self.db(write=True) as db:

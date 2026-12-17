@@ -26,19 +26,21 @@ def run(vkat, channel, lan=None):
             errors=[]
             console.on('pageerror',lambda error: errors.append(str(error)))
             def issue(label,variant):
+                console.click('#open-issue')
                 console.fill('#student',label)
                 console.select_option('#template',json.dumps([variant,1],separators=(',',':')))
                 with console.expect_download() as downloaded:
                     console.click('#issue button')
+                expect(card(label,1)).to_contain_text('Выдана')
                 return Path(downloaded.value.path()).read_bytes()
             def card(label,revision):
-                return console.locator('article').filter(has_text=label).filter(has_text=f'Раунд {revision} ·')
+                return console.locator('article').filter(has=console.locator('.summary',has_text=label).filter(has_text=f'Раунд {revision} ·'))
             def retire(label):
                 row=card(label,1)
                 row.locator('textarea').fill('Добавь короткий комментарий к первой задаче, поясняющий группировку.')
                 row.get_by_role('button',name='Вернуть на доработку').click()
-                expect(row).to_contain_text('Возвращена')
-                expect(row).to_contain_text('поясняющий группировку')
+                console.click('#yes')
+                expect(card(label,2)).to_contain_text('поясняющий группировку')
                 expect(card(label,2)).to_contain_text('Выдана')
             def link_for(label,revision):
                 row=card(label,revision)
@@ -48,6 +50,7 @@ def run(vkat, channel, lan=None):
                 return field.input_value()
             def accept(label):
                 card(label,2).get_by_role('button',name='Зачесть').click()
+                console.click('#yes')
                 expect(card(label,2)).to_contain_text('Зачтена')
             def solve(pupil,assignment):
                 tasks=assignment['template']['tasks']
@@ -80,12 +83,15 @@ def run(vkat, channel, lan=None):
                 result=Path(downloaded.value.path()).read_bytes()
                 checked(result,'report')
                 pupil.click('#makeup-home')
+                console.click('#open-import')
                 console.set_input_files('#report',{'name':'dicts.vkat-report','mimeType':'application/json','buffer':result})
                 console.click('#import button')
                 expect(console.locator('#message')).to_contain_text('Отчёт принят')
                 return result
+            console.click('nav a[href="#service"]')
             console.click('#student-toggle')
             expect(console.locator('#student-status')).to_contain_text('Приём открыт')
+            console.click('nav a[href="#journal"]')
             network='Пилот по ссылке'
             package=issue(network,'l1_dicts_a')
             assignment=checked(package,'assignment')
@@ -107,8 +113,10 @@ def run(vkat, channel, lan=None):
             expect(card(network,2)).to_contain_text('На проверке')
             accept(network)
 
+            console.click('nav a[href="#service"]')
             console.click('#student-toggle')
             expect(console.locator('#student-status')).to_have_text('Приём закрыт')
+            console.click('nav a[href="#journal"]')
             files='Пилот файлом'
             pupil_file=browser.new_page(accept_downloads=True)
             pupil_file.on('pageerror',lambda error: errors.append(str(error)))
@@ -125,16 +133,20 @@ def run(vkat, channel, lan=None):
             expect(console.locator('#student-status')).to_have_text('Приём закрыт')
 
             console.reload()
-            expect(console.locator('article')).to_have_count(4)
+            expect(console.locator('article')).to_have_count(2)
             for label in (network,files):
-                expect(card(label,1)).to_contain_text('Возвращена')
                 expect(card(label,2)).to_contain_text('Зачтена')
-                card(label,2).locator('summary').click()
+                row=card(label,2)
+                row.locator('.summary').click()
+                row.get_by_text('Прошлые раунды',exact=False).click()
+                expect(row).to_contain_text('Раунд 1 · Возвращена')
+                row.locator('details.report').first.locator('summary').click()
                 expect(card(label,2).locator('pre').first).to_contain_text('Разделяем имена по длине')
             with Store(database).db() as db:
                 received=db.execute('SELECT channel, COUNT(*) AS n FROM reports GROUP BY channel').fetchall()
                 assert {row['channel']:row['n'] for row in received}=={'link':2,'file':2}
                 assert db.execute('SELECT COUNT(DISTINCT id) FROM rounds').fetchone()[0]==2
+            console.click('nav a[href="#service"]')
             console.click('#backup button')
             expect(console.locator('#message')).to_contain_text('Копия проверена')
             from backup import snapshot
